@@ -268,7 +268,9 @@ async function api(path, options = {}) {
     headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(options.body);
   }
-  const resp = await fetch(path, Object.assign({}, options, { headers }));
+  const backendBase = (localStorage.getItem("prime_backend_url") || "").replace(/\/+$/, "");
+  const targetUrl = backendBase ? `${backendBase}${path}` : path;
+  const resp = await fetch(targetUrl, Object.assign({}, options, { headers }));
   let data = {};
   try {
     data = await resp.json();
@@ -1092,3 +1094,23 @@ function boot() {
 }
 
 document.addEventListener("DOMContentLoaded", boot);
+
+
+  // Backend Server URL Configuration
+  const btnServerConfig = document.getElementById("btnServerConfig");
+  if (btnServerConfig) {
+    btnServerConfig.addEventListener("click", () => {
+      const curr = localStorage.getItem("prime_backend_url") || "";
+      const val = prompt("Enter Backend Server URL (e.g. https://your-bot-server.com)\nLeave empty if hosted on same domain:", curr);
+      if (val !== null) {
+        if (val.trim()) {
+          localStorage.setItem("prime_backend_url", val.trim());
+          toast("Backend URL updated: " + val.trim(), "success");
+        } else {
+          localStorage.removeItem("prime_backend_url");
+          toast("Backend URL reset to same domain.", "info");
+        }
+        if (typeof refreshAll === "function") refreshAll();
+      }
+    });
+  }

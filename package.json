@@ -1,21 +1,12 @@
 {
-  "name": "nova-hosting",
+  "name": "prime-host",
   "version": "5.0.0",
-  "description": "Nova Hosting — World-Class 3D Cloud Deployment & Edge Hosting Web Platform",
-  "main": "index.html",
+  "description": "Prime Host — Next-Gen 3D Cloud Deployment & Hosting Web Platform",
+  "homepage": "https://github.com/ultimatevoltra/Prime_Host",
   "scripts": {
-    "start": "npx serve -l 3000 .",
-    "dev": "npx serve -l 3000 ."
+    "start": "npx serve ."
   },
-  "keywords": [
-    "nova-hosting",
-    "prime-host",
-    "deployment",
-    "vercel",
-    "cloud-hosting",
-    "3d-canvas",
-    "cyberpunk"
-  ],
+  "keywords": ["prime-host", "hosting", "cloud-deployment", "vercel", "netlify", "spa"],
   "author": "ultimatevoltra",
   "license": "MIT"
 }
