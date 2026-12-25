@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cyber-neon">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060813">
+<title>Nova Hosting — World-Class 3D Cloud Deployment & Edge Platform (Prime Host v5.0)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23060813'/%3E%3Cpath d='M32 10l20 12v20l-20 12-20-12V22z' fill='none' stroke='%2300f0ff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%237928ca'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+
+<!-- ------------------------------------------------------------- 3D Canvas Background -->
+<canvas id="bg-3d" class="bg-3d"></canvas>
+
+<!-- ------------------------------------------------------------- login -->
+<div id="login" class="login-screen">
+  <div class="login-card glass tilt-3d">
+    <div class="sheen"></div>
+    <div class="brand brand-lg">
+      <span class="brand-mark">✦</span>
+      <div>
+        <strong>Nova Hosting</strong>
+        <small>Powered by Prime Host v5.0 Pro · 3D Cloud Platform</small>
+      </div>
+    </div>
+    <p class="muted" data-i18n="loginHint">Sign in with your Telegram ID to access your hosting dashboard.</p>
+    <label class="field">
+      <span data-i18n="telegramId">Telegram ID</span>
+      <input id="login-id" type="text" inputmode="numeric" placeholder="123456789" autocomplete="username">
+    </label>
+    <label class="field">
+      <span data-i18n="panelPassword">Panel password</span>
+      <div class="password-row">
+        <input id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password">
+        <button type="button" class="ghost icon-btn" id="toggle-pass" aria-label="show password">👁</button>
+      </div>
+    </label>
+    <label class="check">
+      <input id="login-remember" type="checkbox" checked>
+      <span data-i18n="remember">Remember me on this device</span>
+    </label>
+    <button class="btn primary block" id="login-btn" data-i18n="signIn">Sign in to Prime Host</button>
+    <p class="login-error" id="login-error" role="alert"></p>
+    <p class="muted tiny" data-i18n="loginFooter">No password set on the server? Just enter your ID to enter.</p>
+  </div>
+</div>
+
+<!-- --------------------------------------------------------------- app -->
+<div id="app" class="app hidden">
+  <aside class="sidebar glass" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark">✦</span>
+      <div>
+        <strong>Nova Hosting</strong>
+        <small>Prime Host v5.0 Pro · Cloud Edge</small>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <a href="#/dashboard" data-view="dashboard"><i>🏠</i><span data-i18n="dashboard">Dashboard</span></a>
+      <a href="#/upload" data-view="upload"><i>📤</i><span data-i18n="upload">Upload &amp; Deploy</span></a>
+      <a href="#/sites" data-view="sites"><i>🌐</i><span data-i18n="sites">Websites &amp; Projects</span></a>
+      <a href="#/projects" data-view="projects"><i>📁</i><span data-i18n="projects">Uploaded Files</span></a>
+      <a href="#/deployments" data-view="deployments"><i>🚀</i><span data-i18n="deployments">Deployments</span></a>
+      <a href="#/diagnostics" data-view="diagnostics" id="nav-diag"><i>🔑</i><span data-i18n="diagnostics">Diagnostics</span><em class="dot" id="diag-dot" hidden></em></a>
+      <a href="#/analytics" data-view="analytics"><i>📈</i><span data-i18n="analytics">Analytics</span></a>
+      <a href="#/settings" data-view="settings"><i>⚙️</i><span data-i18n="settings">Settings</span></a>
+      <a href="#/plans" data-view="plans"><i>💳</i><span data-i18n="plans">Plans</span></a>
+      <a href="#/docs" data-view="docs"><i>📖</i><span data-i18n="docs">Docs &amp; API</span></a>
+      <a href="#/admin" data-view="admin" id="nav-admin" hidden><i>👑</i><span data-i18n="admin">Admin</span></a>
+      <a href="#/help" data-view="help"><i>❓</i><span data-i18n="help">Help</span></a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <div class="avatar" id=\"user-avatar\">#</div>
+        <div>
+          <strong id="user-label">—</strong>
+          <small id="user-role" class="muted">Pro Edge Member</small>
+        </div>
+      </div>
+      <button class="btn ghost block small" id="logout-btn" data-i18n="signOut">Sign out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar glass">
+      <button class="ghost icon-btn only-mobile" id="menu-btn" aria-label="menu">☰</button>
+      <div class="page-title">
+        <h1 id="page-title">Dashboard</h1>
+        <p class="muted tiny" id="page-sub">Prime Host 3D Edge Deployment Engine</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="ghost icon-btn" id="sound-btn" title="Toggle audio feedback">🔊</button>
+        <select id="theme-select" class="select small field-select" title="Theme Selector" style="padding:6px 10px;font-size:12px;background:var(--surface);color:var(--text);border:1px solid var(--stroke);border-radius:8px">
+          <option value="cyber-neon">⚡ Cyber Neon</option>
+          <option value="hyper-purple">🔮 Hyper Purple</option>
+          <option value="emerald-matrix">🌿 Bio Matrix</option>
+          <option value="solar-flare">☀️ Solar Flare</option>
+          <option value="light">☀️ Light Mode</option>
+        </select>
+        <span class="pill online" id="health-pill" title="system status">
+          <em></em><span id="health-text">online</span>
+        </span>
+        <select id="lang-select" class="select small" title="language" style="padding:6px 10px;font-size:12px;background:var(--surface);color:var(--text);border:1px solid var(--stroke);border-radius:8px">
+          <option value="en">EN</option>
+          <option value="bn">বাংলা</option>
+          <option value="hi">हिन्दी</option>
+          <option value="zh">中文</option>
+        </select>
+      </div>
+    </header>
+
+    <div class="views" id="views">
+
+      <!-- dashboard -->
+      <section class="view" id="view-dashboard">
+        <!-- 3D Hero -->
+        <div class="hero-3d glass tilt-3d">
+          <div class="sheen"></div>
+          <div class="hero-content">
+            <span class="hero-badge">✦ Nova Hosting · 3D Cloud Platform</span>
+            <h2 class="hero-title">Deploy Websites Instantly with Smart Fallback</h2>
+            <p class="hero-sub">Upload any HTML, React/Vue SPA or API project. Choose your custom project name — if unavailable on Vercel, Nova Hosting automatically adds <b>prime-host</b> at last and delivers live edge previews!</p>
+            <div class="hero-actions">
+              <a href="#/upload" class="btn primary">📤 Upload &amp; Deploy Now</a>
+              <a href="#/sites" class="btn ghost">🌐 Manage Websites (<span id="dash-sites-cnt">0</span>)</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <article class="stcard glass tilt-3d">
+            <div class="sheen"></div>
+            <span class="stcard-ico">🌐</span>
+            <div class="stcard-meta">
+              <span class="stcard-num" id="stat-live">0</span>
+              <span class="stcard-label" data-i18n="liveSites">Live Websites</span>
+            </div>
+          </article>
+          <article class="stcard glass tilt-3d">
+            <div class="sheen"></div>
+            <span class="stcard-ico">📦</span>
+            <div class="stcard-meta">
+              <span class="stcard-num" id="stat-files">0</span>
+              <span class="stcard-label" data-i18n="totalUploads">Stored Archives</span>
+            </div>
+          </article>
+          <article class="stcard glass tilt-3d">
+            <div class="sheen"></div>
+            <span class="stcard-ico">🚀</span>
+            <div class="stcard-meta">
+              <span class="stcard-num" id="stat-today">0</span>
+              <span class="stcard-label" data-i18n="deploysToday">Deploys Today</span>
+            </div>
+          </article>
+          <article class="stcard glass tilt-3d">
+            <div class="sheen"></div>
+            <span class="stcard-ico">💾</span>
+            <div class="stcard-meta">
+              <span class="stcard-num" id="stat-storage">0 B</span>
+              <span class="stcard-label" data-i18n="storageUsed">Edge Storage</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="dash-columns" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px">
+          <div class="card glass tilt-3d" style="padding:22px">
+            <div class="sheen"></div>
+            <div class="sec-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+              <h3 data-i18n="recentSites">Your Websites</h3>
+              <a href="#/sites" class="btn ghost small" data-i18n="viewAll">View all</a>
+            </div>
+            <div class="sites-grid" id="dash-sites-grid"></div>
+            <p class="empty" id="dash-sites-empty" data-i18n="noSites">No websites deployed yet.</p>
+          </div>
+
+          <div class="card glass tilt-3d" style="padding:22px">
+            <div class="sheen"></div>
+            <div class="sec-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+              <h3 data-i18n="recentUploads">Recent Archives</h3>
+              <a href="#/projects" class="btn ghost small" data-i18n="viewAll">View all</a>
+            </div>
+            <div class="proj-list" id="dash-files-list"></div>
+            <p class="empty" id="dash-files-empty" data-i18n="noFiles">No files uploaded yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- upload -->
+      <section class="view" id="view-upload" hidden>
+        <div class="card glass tilt-3d" style="padding:28px;max-width:860px;margin:0 auto">
+          <div class="sheen"></div>
+          <h2 style="font-size:20px;margin-bottom:6px">📤 Upload Site to Prime Host</h2>
+          <p class="muted" style="margin-bottom:20px">Drag &amp; drop a <code>.zip</code> archive or single <code>.html</code> file. Instant local 3D preview without needing a live URL!</p>
+
+          <div class="dropzone" id="dropzone" style="border:2px dashed var(--stroke-strong);border-radius:18px;padding:48px 24px;text-align:center;cursor:pointer;background:rgba(0,240,255,0.02);transition:all .25s ease">
+            <span class="drop-ico" style="font-size:44px;display:block;margin-bottom:10px">📦</span>
+            <strong style="font-size:16px;display:block;margin-bottom:6px">Drag &amp; drop your site archive here</strong>
+            <p class="muted tiny">Supports .zip with index.html or standalone .html file (up to 25 MB)</p>
+            <input type="file" id="file-input" accept=".zip,.html,.htm" hidden>
+            <button type="button" class="btn primary small" style="margin-top:16px" id="browse-btn">Browse Local Files</button>
+          </div>
+
+          <div class="upload-progress hidden" id="upload-progress" style="margin-top:20px">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
+              <span id="upload-name">uploading...</span>
+              <span id="upload-pct">0%</span>
+            </div>
+            <div style="height:6px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden">
+              <div id="upload-bar" style="width:0;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .2s ease"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- sites -->
+      <section class="view" id="view-sites" hidden>
+        <div class="grid-head">
+          <div>
+            <h2>🌐 Websites &amp; Hosted Projects</h2>
+            <p class="muted tiny">Manage, preview, rename, and take down or permanently delete websites</p>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <input type="search" id="site-search" placeholder="Search websites..." style="padding:8px 14px;background:var(--surface);border:1px solid var(--stroke);border-radius:10px;color:var(--text);outline:none;font-size:13px">
+            <span class="muted tiny" id="sites-limit">0/20 sites</span>
+          </div>
+        </div>
+        <div class="sites-grid" id="sites-grid"></div>
+        <p class="empty" id="sites-empty" data-i18n="noSites">No websites deployed yet. Upload an archive to deploy!</p>
+      </section>
+
+      <!-- projects / files -->
+      <section class="view" id="view-projects" hidden>
+        <div class="grid-head">
+          <div>
+            <h2>📁 Stored Archives &amp; Uploads</h2>
+            <p class="muted tiny">Uploaded archives ready for offline 3D preview and edge publish</p>
+          </div>
+          <input type="search" id="file-search" placeholder="Search files..." style="padding:8px 14px;background:var(--surface);border:1px solid var(--stroke);border-radius:10px;color:var(--text);outline:none;font-size:13px">
+        </div>
+        <div class="sites-grid" id="files-grid"></div>
+        <p class="empty" id="files-empty">No files uploaded yet.</p>
+      </section>
+
+      <!-- deployments -->
+      <section class="view" id="view-deployments" hidden>
+        <div class="grid-head">
+          <div>
+            <h2>🚀 Deployment History &amp; Build Logs</h2>
+            <p class="muted tiny">Real-time records of every build, provider event and edge delivery</p>
+          </div>
+        </div>
+        <div class="card glass tilt-3d" style="padding:20px;overflow-x:auto">
+          <div id="deployments-table-wrap"></div>
+          <p class="empty" id="deployments-empty">No deployments recorded yet.</p>
+        </div>
+      </section>
+
+      <!-- diagnostics -->
+      <section class="view" id="view-diagnostics" hidden>
+        <div class="card glass tilt-3d" style="padding:24px;max-width:800px;margin:0 auto">
+          <h2>🔑 Cloud Provider Diagnostics</h2>
+          <p class="muted tiny" style="margin-bottom:18px">Probe token scopes, API latency, and provider deployment readiness</p>
+          <div id="diag-content"></div>
+          <button class="btn primary small" id="recheck-diag-btn" style="margin-top:16px">Run Diagnostic Probe</button>
+        </div>
+      </section>
+
+      <!-- analytics -->
+      <section class="view" id="view-analytics" hidden>
+        <div class="card glass tilt-3d" style="padding:24px">
+          <h2>📈 Traffic &amp; Storage Analytics</h2>
+          <p class="muted tiny">Platform usage and edge network delivery overview</p>
+          <div id="analytics-content" style="padding:20px 0"></div>
+        </div>
+      </section>
+
+      <!-- settings -->
+      <section class="view" id="view-settings" hidden>
+        <div class="card glass tilt-3d" style="padding:26px;max-width:700px;margin:0 auto">
+          <h2>⚙️ Preferences &amp; Configuration</h2>
+          <div style="display:grid;gap:18px;margin-top:18px">
+            <label class="field">
+              <span>Default Cloud Host</span>
+              <select id="settings-platform">
+                <option value="vercel">▲ Vercel (Recommended)</option>
+                <option value="netlify">🟦 Netlify</option>
+              </select>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="settings-autoscan" checked>
+              <span>Auto-scan archives for security issues</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="settings-notify" checked>
+              <span>Notify me when deployment completes</span>
+            </label>
+            <button class="btn primary small" id="save-settings-btn">Save Changes</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- plans -->
+      <section class="view" id="view-plans" hidden>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px">
+          <div class="card glass tilt-3d" style="padding:26px">
+            <span class="hero-badge">Starter</span>
+            <h3 style="font-size:24px;margin:10px 0">Free Edge</h3>
+            <p class="muted tiny">Up to 20 active websites, instant local 3D previews, Vercel edge deployment</p>
+          </div>
+          <div class="card glass tilt-3d" style="padding:26px;border-color:var(--accent)">
+            <span class="hero-badge" style="background:var(--accent);color:#02040a">Popular</span>
+            <h3 style="font-size:24px;margin:10px 0">Prime Pro</h3>
+            <p class="muted tiny">Unlimited websites, custom domains, high-frequency builds, dedicated edge</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- docs -->
+      <section class="view" id="view-docs" hidden>
+        <div class="card glass tilt-3d" style="padding:26px">
+          <h2>📖 Prime Host Guide &amp; Features</h2>
+          <div style="display:grid;gap:16px;margin-top:16px;color:var(--muted);font-size:13.5px;line-height:1.6">
+            <p>• <b>Smart Naming:</b> Type any site name you want. If taken on Vercel, Prime Host automatically appends <code>prime-host</code> at last so deployment never gets blocked.</p>
+            <p>• <b>Change Name Anytime:</b> You can rename any active website with 1 click from the Websites tab or via <code>/rename</code> in Telegram.</p>
+            <p>• <b>Instant Offline Preview:</b> No live URL needed! Open the 3D device simulator to preview your extracted site directly inside your browser.</p>
+            <p>• <b>Safe Deletion:</b> Delete any website permanently from both your account and Vercel with 1 click.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- admin -->
+      <section class="view" id="view-admin" hidden>
+        <div class="card glass tilt-3d" style="padding:24px">
+          <h2>👑 Prime Host Admin Console</h2>
+          <div id="admin-content"></div>
+        </div>
+      </section>
+
+      <!-- help -->
+      <section class="view" id="view-help" hidden>
+        <div class="card glass tilt-3d" style="padding:24px;max-width:700px;margin:0 auto">
+          <h2>❓ Help &amp; Telegram Bot Commands</h2>
+          <div style="display:grid;gap:12px;margin-top:16px;font-family:var(--mono);font-size:13px">
+            <p><code>/start</code> — Main menu and upload guide</p>
+            <p><code>/mywebsites</code> — Manage, preview, rename and delete websites</p>
+            <p><code>/preview</code> — Local offline preview without any live URL</p>
+            <p><code>/name &lt;name&gt;</code> — Choose project name (auto-adds prime-host if taken)</p>
+            <p><code>/rename &lt;old&gt; &lt;new&gt;</code> — Change name of an active site</p>
+            <p><code>/delete &lt;name&gt;</code> — Delete website from Vercel &amp; account</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ------------------------------------------------------------ Unified Dialog Modal -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card glass" id="modal-container" role="dialog" aria-modal="true">
+    <header class="modal-head">
+      <h2 id="modal-title">Dialog</h2>
+      <button class="ghost icon-btn" data-close aria-label="close">✕</button>
+    </header>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="app.js"></script>
+<script>if(!window.PrimeHostLoaded && !window.PrimeHostInit){document.write('<script src="/web/app.js"><\\/script>');}</script>
+</body>
+</html>

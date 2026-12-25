@@ -1,0 +1,21 @@
+{
+  "name": "nova-hosting",
+  "version": "5.0.0",
+  "description": "Nova Hosting — World-Class 3D Cloud Deployment & Edge Hosting Web Platform",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve -l 3000 .",
+    "dev": "npx serve -l 3000 ."
+  },
+  "keywords": [
+    "nova-hosting",
+    "prime-host",
+    "deployment",
+    "vercel",
+    "cloud-hosting",
+    "3d-canvas",
+    "cyberpunk"
+  ],
+  "author": "ultimatevoltra",
+  "license": "MIT"
+}
