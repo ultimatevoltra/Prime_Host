@@ -41,7 +41,15 @@
       <input id="login-remember" type="checkbox" checked>
       <span data-i18n="remember">Remember me on this device</span>
     </label>
+    <label class="field">
+      <span>Backend Server URL (optional)</span>
+      <input id="login-backend-url" type="url" placeholder="https://your-bot-server.com (Leave blank if hosted together)">
+    </label>
     <button class="btn primary block" id="login-btn" data-i18n="signIn">Sign in to Prime Host</button>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button type="button" class="btn ghost small block" id="btn-demo-mode" style="flex:1;">✨ Explore Demo</button>
+      <button type="button" class="btn ghost small block" id="btn-server-settings" style="flex:1;">⚙️ Server URL</button>
+    </div>
     <p class="login-error" id="login-error" role="alert"></p>
     <p class="muted tiny" data-i18n="loginFooter">No password set on the server? Just enter your ID to enter.</p>
   </div>
@@ -93,6 +101,7 @@
         <p class="muted tiny" id="page-sub">Prime Host 3D Edge Deployment Engine</p>
       </div>
       <div class="topbar-actions">
+        <button class="ghost icon-btn" id="btnServerConfig" title="Backend Server URL">⚙️</button>
         <button class="ghost icon-btn" id="sound-btn" title="Toggle audio feedback">🔊</button>
         <select id="theme-select" class="select small field-select" title="Theme Selector" style="padding:6px 10px;font-size:12px;background:var(--surface);color:var(--text);border:1px solid var(--stroke);border-radius:8px">
           <option value="cyber-neon">⚡ Cyber Neon</option>

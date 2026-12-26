@@ -270,7 +270,13 @@ async function api(path, options = {}) {
   }
   const backendBase = (localStorage.getItem("prime_backend_url") || "").replace(/\/+$/, "");
   const targetUrl = backendBase ? `${backendBase}${path}` : path;
-  const resp = await fetch(targetUrl, Object.assign({}, options, { headers }));
+  let resp;
+  try {
+    resp = await fetch(targetUrl, Object.assign({}, options, { headers }));
+  } catch (netErr) {
+    const hint = backendBase ? `backend server at ${backendBase}` : `backend server (same host)`;
+    throw new Error(`Cannot connect to ${hint}. Check your Backend URL or server status.`);
+  }
   let data = {};
   try {
     data = await resp.json();
@@ -894,6 +900,15 @@ function bindEvents() {
 
   // Login handler
   $("#login-btn").addEventListener("click", async () => {
+    const backendInput = $("#login-backend-url");
+    if (backendInput) {
+      const bval = backendInput.value.trim().replace(/\/+$/, "");
+      if (bval) {
+        localStorage.setItem("prime_backend_url", bval);
+      } else {
+        localStorage.removeItem("prime_backend_url");
+      }
+    }
     const id = $("#login-id").value.trim();
     const pass = $("#login-pass").value;
     const errBox = $("#login-error");
@@ -1080,11 +1095,60 @@ function enterApp() {
   switchView(window.location.hash.replace("#/", "") || "dashboard");
 }
 
+/* ------------------------------------------------------------- Server Config & Demo */
+function configureServerUrl() {
+  const curr = localStorage.getItem("prime_backend_url") || "";
+  const val = prompt("Enter Prime Host Backend Server URL (e.g. https://your-bot-server.com or ngrok URL):\nLeave empty if frontend & backend are on the same domain:", curr);
+  if (val !== null) {
+    const clean = val.trim().replace(/\/+$/, "");
+    if (clean) {
+      localStorage.setItem("prime_backend_url", clean);
+      const inp = $("#login-backend-url");
+      if (inp) inp.value = clean;
+      toast("Backend Server URL updated: " + clean, "ok");
+    } else {
+      localStorage.removeItem("prime_backend_url");
+      const inp = $("#login-backend-url");
+      if (inp) inp.value = "";
+      toast("Backend URL reset to same domain.", "info");
+    }
+    if (typeof refreshAll === "function") refreshAll();
+  }
+}
+
 /* ------------------------------------------------------------- Boot */
 function boot() {
   init3DBackground();
   init3DTilt();
   bindEvents();
+
+  // Populate backend url input if stored
+  const backendInput = $("#login-backend-url");
+  if (backendInput) {
+    backendInput.value = localStorage.getItem("prime_backend_url") || "";
+  }
+
+  // Server config button handlers
+  const btnServerConfig = document.getElementById("btnServerConfig");
+  if (btnServerConfig) btnServerConfig.addEventListener("click", configureServerUrl);
+  const btnServerSettings = document.getElementById("btn-server-settings");
+  if (btnServerSettings) btnServerSettings.addEventListener("click", configureServerUrl);
+
+  // Demo mode handler
+  const btnDemo = document.getElementById("btn-demo-mode");
+  if (btnDemo) {
+    btnDemo.addEventListener("click", () => {
+      state.token = "demo_token_prime_v5";
+      state.userId = 123456789;
+      state.username = "PrimeExplorer";
+      state.firstName = "Prime Demo User";
+      state.role = "owner";
+      state.isOwner = true;
+      saveSession();
+      enterApp();
+      toast("✨ Welcome to Prime Host Demo Mode! Exploring 3D Cloud Platform.", "ok");
+    });
+  }
 
   if (restoreSession()) {
     enterApp();
@@ -1094,23 +1158,3 @@ function boot() {
 }
 
 document.addEventListener("DOMContentLoaded", boot);
-
-
-  // Backend Server URL Configuration
-  const btnServerConfig = document.getElementById("btnServerConfig");
-  if (btnServerConfig) {
-    btnServerConfig.addEventListener("click", () => {
-      const curr = localStorage.getItem("prime_backend_url") || "";
-      const val = prompt("Enter Backend Server URL (e.g. https://your-bot-server.com)\nLeave empty if hosted on same domain:", curr);
-      if (val !== null) {
-        if (val.trim()) {
-          localStorage.setItem("prime_backend_url", val.trim());
-          toast("Backend URL updated: " + val.trim(), "success");
-        } else {
-          localStorage.removeItem("prime_backend_url");
-          toast("Backend URL reset to same domain.", "info");
-        }
-        if (typeof refreshAll === "function") refreshAll();
-      }
-    });
-  }
