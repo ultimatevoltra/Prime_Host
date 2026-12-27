@@ -1,3 +1,78 @@
+
+/* ------------------------------------------------------------- Hidden & Utility */
+[hidden], .hidden {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------- 3D Canvas Background */
+.bg-3d {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+/* ------------------------------------------------------------- Login Screen & 3D Card */
+.login-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 30%, rgba(15, 23, 42, 0.88), var(--bg) 85%);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  transition: opacity 0.4s ease, visibility 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.login-screen.hidden {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: scale(0.95) translateY(-20px);
+}
+.login-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 38px 34px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--stroke-strong);
+  box-shadow: var(--shadow), var(--shadow-glow);
+  position: relative;
+  overflow: hidden;
+  animation: cardPopIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes cardPopIn {
+  from { opacity: 0; transform: perspective(1000px) translateY(30px) scale(0.94); }
+  to { opacity: 1; transform: perspective(1000px) translateY(0) scale(1); }
+}
+.brand-lg {
+  margin-bottom: 14px;
+}
+.brand-lg strong {
+  font-size: 20px;
+  letter-spacing: -0.5px;
+}
+.brand-lg small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  font-family: var(--mono);
+  margin-top: 2px;
+}
+.login-error {
+  min-height: 20px;
+  color: var(--danger);
+  font-size: 13px;
+  margin-top: 10px;
+  text-align: center;
+}
+
 /* Prime Host v5.0 — World-Class 3D Cloud Deployment & Edge Panel
    Cyberpunk Glassmorphism, 3D Tilt Physics, Multi-Theme & Smooth Spring Transitions */
 
@@ -44,6 +119,25 @@ html[data-theme="hyper-purple"] {
 }
 
 /* Emerald Matrix Theme */
+
+/* Sunset Horizon / Ember Theme */
+html[data-theme="sunset-horizon"] {
+  --theme-name: "sunset-horizon";
+  --bg: #12060b;
+  --bg-soft: #1c0a12;
+  --surface: rgba(36, 14, 24, 0.76);
+  --surface-2: rgba(48, 20, 32, 0.86);
+  --surface-3: rgba(64, 28, 44, 0.92);
+  --stroke: rgba(255, 120, 40, 0.22);
+  --stroke-strong: rgba(255, 120, 40, 0.5);
+  --text: #fff5f5;
+  --muted: #bda0a8;
+  --accent: #ff7828;
+  --accent-2: #ff0055;
+  --accent-glow: rgba(255, 120, 40, 0.38);
+  --shadow-glow: 0 0 30px rgba(255, 120, 40, 0.24);
+}
+
 html[data-theme="emerald-matrix"] {
   --theme-name: "emerald-matrix";
   --bg: #040d0a;
@@ -241,10 +335,31 @@ a:hover { color: #fff; text-shadow: 0 0 10px var(--accent); }
 /* ------------------------------------------------------------- App Layout */
 .app {
   display: grid;
-  grid-template-columns: 250px minmax(0, 1fr);
+  grid-template-columns: 260px minmax(0, 1fr);
   min-height: 100dvh;
   position: relative;
   z-index: 1;
+  transition: opacity 0.4s ease;
+}
+.app.hidden {
+  display: none !important;
+}
+.view[hidden] {
+  display: none !important;
+}
+.view {
+  animation: view3DEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: top center;
+}
+@keyframes view3DEnter {
+  from {
+    opacity: 0;
+    transform: perspective(1000px) translateY(18px) rotateX(2deg) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1000px) translateY(0) rotateX(0deg) scale(1);
+  }
 }
 
 .sidebar {
@@ -514,7 +629,14 @@ a:hover { color: #fff; text-shadow: 0 0 10px var(--accent); }
 /* ------------------------------------------------------------- Modal */
 .modal {
   position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-  z-index: 100; display: grid; place-items: center; padding: 20px;
+  z-index: 1200; display: grid; place-items: center; padding: 20px;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+.modal[hidden] {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 .modal-backdrop {
   position: absolute; top: 0; left: 0; right: 0; bottom: 0;
